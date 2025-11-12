@@ -1,0 +1,24 @@
+openapi: 3.0.3
+info: { title: API Laravel Posts, version: '1.0.0' }
+servers: [ { url: http://127.0.0.1:8000/api } ]
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  schemas:
+    Login: { type: object, required: [email, password], properties: { email: {type: string, format: email}, password: {type: string} } }
+    Register: { type: object, required: [name,email,password,password_confirmation], properties: { name:{type:string}, email:{type:string}, password:{type:string}, password_confirmation:{type:string} } }
+    PostIn: { type: object, required:[title,body], properties:{ title:{type:string}, body:{type:string} } }
+security: [ { bearerAuth: [] } ]
+paths:
+  /auth/register:
+    post: { requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/Register' } } } }, responses: { '201': { description: Created } } }
+  /auth/login:
+    post: { requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/Login' } } } }, responses: { '200': { description: OK } }, security: [] }
+  /auth/me: { get: { responses: { '200': { description: OK } } } }
+  /posts:
+    get: { responses: { '200': { description: OK } } }
+    post: { requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/PostIn' } } } }, responses: { '201': { description: Created } } }
+  /posts/{id}:
+    get: { parameters: [ { name: id, in: path, required: true, schema: { type: integer } } ], responses: { '200': { description: OK } } }
+    put: { parameters: [ { name: id, in: path, required: true, schema: { type: integer } } ], requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/PostIn' } } } }, responses: { '200': { description: OK } } }
+    delete: { parameters: [ { name: id, in: path, required: true, schema: { type: integer } } ], responses: { '204': { description: No Content } } }
